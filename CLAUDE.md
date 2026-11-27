@@ -15,7 +15,7 @@ This version of Next.js is newer than most training data. Read `node_modules/nex
 - `npm run lint`: ESLint
 - No test runner yet. Add Vitest when the AQI and mask logic is written.
 
-Keep `next` and `eslint-config-next` on the same version. Keep `tailwindcss` and `@tailwindcss/turbopack` on the same version too.
+Node.js 24 LTS is required (`engines.node` in `package.json`; Vercel reads it too). Keep `@types/node` on `^24`. Keep `next` and `eslint-config-next` on the same version. Keep `tailwindcss` and `@tailwindcss/turbopack` on the same version too.
 
 - Remote: `https://github.com/PatrickZ3/Napas.git`
 - Default branch: `main`
