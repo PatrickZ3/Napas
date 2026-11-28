@@ -1,9 +1,31 @@
-// The home page. For now it's only a placeholder; the air quality screen comes later.
+// "use client" means this page runs in the user's browser (on their phone),
+// so the phone itself fetches the data. There is no server.
+"use client";
+
+import { useState } from "react";
+import AirQualityView from "@/components/AirQualityView";
+import LocationPicker from "@/components/LocationPicker";
+import type { Place } from "@/lib/geocoding";
+
 export default function Home() {
+  // null = no location chosen yet, so show the picker.
+  const [place, setPlace] = useState<Place | null>(null);
+
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
-      <h1 className="text-4xl font-semibold">Napas</h1>
-      <p className="text-lg">Air quality and mask advice, coming soon.</p>
+    <main className="flex flex-1 flex-col items-center justify-center gap-6 p-6 text-center">
+      <h1 className="text-2xl font-semibold">Napas</h1>
+
+      {place === null ? (
+        <LocationPicker onSelect={setPlace} />
+      ) : (
+        <>
+          {/* A new key for each place makes React start the view fresh. */}
+          <AirQualityView key={`${place.latitude},${place.longitude}`} place={place} />
+          <button type="button" onClick={() => setPlace(null)} className="underline">
+            Change location
+          </button>
+        </>
+      )}
     </main>
   );
 }

@@ -19,6 +19,7 @@ Node.js 24 LTS is required (`engines.node` in `package.json`; Vercel reads it to
 
 - Remote: `https://github.com/PatrickZ3/Napas.git`
 - Default branch: `main`
+- Live app: https://napas-chi.vercel.app (Vercel Hobby). Every push to `main` deploys automatically.
 
 # Napas — Air Quality & Mask Advice App
 
@@ -66,12 +67,34 @@ This is a **portfolio project** for job applications in eHealth / digital health
 - Dark mode
 - Remember the last searched location (localStorage)
 - Daily notification when the air quality is bad
-- Support for Canada's AQHI (Air Quality Health Index) scale, since I'm in Toronto
+- Support for Canada's AQHI (Air Quality Health Index) scale, since I'm in Toronto. **Planned as step 3**, after (1) location + city search and (2) the main screen + mask advice on the U.S. AQI.
+  - Use Environment Canada's **official** station AQHI: `https://api.weather.gc.ca/collections/aqhi-observations-realtime/items?f=json&bbox=minLon,minLat,maxLon,maxLat&latest=true`.
+    - Free, no key, CORS `*`. The data is in `properties.aqhi` (a decimal, e.g. 2.46), plus `location_name_en` and `observation_datetime`.
+    - Forecasts: the `aqhi-forecasts-realtime` collection.
+  - Canada only: outside Canada, fall back to the U.S. AQI.
+  - The AQHI doesn't say which pollutant is the cause, so still use Open-Meteo's per-pollutant AQI for the ozone/NO₂ "masks help less" rule.
+  - Before building: check the data licence/attribution wording, the official display rounding ("10+") and the official health messages. Then decide the AQHI → mask mapping (open question in docs/mask-guidance.md).
 
 ## Data source
 
 - Use a **free air quality API** that requires no paid plan. A good starting candidate is the **Open-Meteo Air Quality API** (free, no API key).
 - Please check the API's current documentation before using it, and keep all API calls in one file (e.g., `lib/airQuality.ts`) so the source is easy to swap later.
+
+### Open-Meteo facts (checked Nov 2026)
+
+- **Air quality:** `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=..&longitude=..&current=..&hourly=..&timezone=auto`
+  - Fields: `us_aqi` is the maximum of the per-pollutant values `us_aqi_pm2_5`, `us_aqi_pm10`, `us_aqi_ozone`, `us_aqi_nitrogen_dioxide`, `us_aqi_sulphur_dioxide` and `us_aqi_carbon_monoxide`. The highest per-pollutant value tells you the **main pollutant**.
+  - Concentrations: `pm2_5`, `pm10`, `ozone`, `nitrogen_dioxide` (μg/m³).
+  - The response has `current: {time, us_aqi, ...}` and `hourly: {time: [...], us_aqi: [...]}`. Errors return HTTP 400 with `{error: true, reason}`.
+  - `forecast_days`: 0–7 (default 5). Outside Europe, the global model gives about 5 days.
+- **The data is a model estimate, not ground sensors:** CAMS global, about 45 km grid outside Europe, updated about every 12 h. PM is a rolling 24 h average, so it lags sudden smoke.
+- **Geocoding (city search):** `https://geocoding-api.open-meteo.com/v1/search?name=..&count=..&language=en`
+  - Returns `{results: [{name, latitude, longitude, country, country_code, admin1, ...}]}`, and `results` is missing when nothing matches. Needs 2+ characters.
+- **Browser calls work:** CORS is `access-control-allow-origin: *`. No API key.
+- **Terms:**
+  - Free tier is **non-commercial only**: no ads or subscriptions.
+  - Limits: 10,000 calls/day, 5,000/hour, 600/min, counted per IP (i.e., per user's phone).
+  - CC BY 4.0. **Required attribution:** credit Open-Meteo and the CAMS data provider, and "Location data based on GeoNames" for search.
 
 ## Mask recommendation logic
 
