@@ -81,18 +81,8 @@ This is a **portfolio project** for job applications in eHealth / digital health
 
 ### Decided mask & content plan
 
-- **Scale:** US EPA AQI, all 6 official levels (Good, Moderate, Unhealthy for Sensitive Groups, Unhealthy, Very Unhealthy, Hazardous). Canada's AQHI comes later, if time allows.
-- **Key facts from EPA / Health Canada guidance:**
-  - A well-fitted NIOSH N95 is the most protective option. KN95/KF94 are acceptable, though their ear loops fit less snugly.
-  - Cloth and surgical masks don't reliably filter fine particles.
-  - Masks don't filter gases.
-  - People who are pregnant or have a heart or lung condition should ask their doctor before wearing one.
-- **Mask advice by level:**
-  - Good/Moderate: no mask needed. Wearing one by choice is fine, and a basic one is plenty. Moderate adds "very sensitive people can take it easier outdoors."
-  - USG: sensitive groups going outside wear an N95, KN95 or KF94. For everyone else it's optional.
-  - Unhealthy and worse: everyone wears a well-fitted N95 outdoors (KN95/KF94 if that's all they have) and limits time outside.
-  - **If ozone (a gas) is the main cause, never suggest a mask.** Say a mask won't help and to limit hard outdoor exercise.
-- **Our own choices, not official rules** (say so in the code comments and in the app): mask advice starts at 101, and from 151 the advice steers people to "N95 specifically."
+- **Mask rules live in [docs/mask-guidance.md](docs/mask-guidance.md).** That file is the source of truth for the scale, mask ratings, recommendation per level, the ozone/NO₂ rule, the fit tip and the disclaimer. Each rating is backed by the CDC/EPA quotes in its Sources section.
+- Put the thresholds and mask data in `lib/maskGuidance.ts`.
 - **Never push buying:**
   - Name mask types, never brands or shops. No shopping links.
   - Always say "a basic disposable one is enough; fit matters more than price."
@@ -100,12 +90,12 @@ This is a **portfolio project** for job applications in eHealth / digital health
   - the location
   - a colored dot with the AQI number
   - the level name in words (color is never the only signal)
-  - one plain sentence, e.g. Good → "Air quality is good. Have a nice day!"; Unhealthy → "Wear an N95 mask outside and limit time outdoors."
+  - one plain sentence, e.g. Good → "Air quality is good. Have a nice day!"; Unhealthy → "N95 or KN95 recommended outside."
   - small footer: "Estimated data · Open-Meteo · Not medical advice"
 - **Under "More details" (collapsed):**
   - the main pollutant and its levels
   - the forecast
-  - a mask guide table: N95 / KN95-KF94 / surgical / cloth, with honest ratings
+  - the mask guide table from docs/mask-guidance.md (all masks, with protection ratings)
   - where to get masks, by type of place: pharmacies, hardware stores, supermarkets/online, free public-health/Red Cross handouts during smoke events. Plus the tip: a real N95 has "NIOSH" printed on it.
 - Note that the AQI is a modeled estimate and lags sudden smoke: "if it looks or smells smoky, trust your senses."
 
