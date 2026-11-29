@@ -43,7 +43,7 @@ export default function AirQualityView({ place }: { place: Place }) {
     <div className="flex w-full max-w-sm flex-col items-center gap-4">
       <div>
         <p className="text-lg">📍 {place.name}</p>
-        {place.detail && <p className="text-sm opacity-70">{place.detail}</p>}
+        {place.detail && <p className="text-sm text-muted">{place.detail}</p>}
       </div>
 
       {state.status === "loading" && <p>Loading…</p>}
@@ -74,25 +74,25 @@ function Result({ report }: { report: AirQualityReport }) {
           </span>
         </div>
         <p className="text-xl font-semibold">{advice.category.name}</p>
-        <p className="text-xs opacity-70">U.S. AQI</p>
+        <p className="text-xs text-muted">U.S. AQI</p>
       </div>
 
       <p className="text-lg">{advice.headline}</p>
 
-      <p className="rounded-lg border border-current/20 px-4 py-3">
+      <p className="w-full rounded-lg border border-border bg-mint-soft px-4 py-3">
         <span aria-hidden="true">😷 </span>
         {advice.mask}
       </p>
 
       {advice.tips.length > 0 && (
-        <ul className="flex flex-col gap-2 text-left text-sm">
+        <ul className="flex w-full flex-col gap-2 rounded-lg bg-sky-soft px-4 py-3 text-left text-sm">
           {advice.tips.map((tip) => (
             <li key={tip}>• {tip}</li>
           ))}
         </ul>
       )}
 
-      <p className="text-xs opacity-70">
+      <p className="text-xs text-muted">
         Updated {report.updatedAt.replace("T", " ")} (local time)
       </p>
     </>

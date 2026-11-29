@@ -74,7 +74,7 @@ export default function LocationPicker({ onSelect }: Props) {
         type="button"
         onClick={handleUseMyLocation}
         disabled={locating}
-        className="rounded-lg bg-foreground px-4 py-3 font-medium text-background disabled:opacity-60"
+        className="rounded-lg bg-primary px-4 py-3 font-medium text-on-primary disabled:opacity-60"
       >
         {locating ? "Finding you…" : "📍 Use my location"}
       </button>
@@ -89,12 +89,12 @@ export default function LocationPicker({ onSelect }: Props) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="e.g. Toronto"
-            className="min-w-0 flex-1 rounded-lg border border-current/30 bg-transparent px-3 py-2"
+            className="min-w-0 flex-1 rounded-lg border border-border bg-surface px-3 py-2"
           />
           <button
             type="submit"
             disabled={searching}
-            className="rounded-lg border border-current/30 px-4 py-2 disabled:opacity-60"
+            className="rounded-lg border border-border bg-surface px-4 py-2 font-medium text-primary disabled:opacity-60"
           >
             {searching ? "…" : "Search"}
           </button>
@@ -104,7 +104,7 @@ export default function LocationPicker({ onSelect }: Props) {
 
       {results && results.length === 0 && <p>No places found for “{query.trim()}”.</p>}
       {results && results.length > 0 && (
-        <ul className="flex flex-col divide-y divide-current/15 rounded-lg border border-current/30 text-left">
+        <ul className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface text-left">
           {results.map((place) => (
             <li key={place.id}>
               <button
@@ -114,9 +114,9 @@ export default function LocationPicker({ onSelect }: Props) {
               >
                 <span>
                   {place.name}
-                  {place.detail && <span className="opacity-70">, {place.detail}</span>}
+                  {place.detail && <span className="text-muted">, {place.detail}</span>}
                 </span>
-                <span aria-hidden="true">›</span>
+                <span aria-hidden="true" className="text-primary">›</span>
               </button>
             </li>
           ))}

@@ -2,7 +2,7 @@
 // licences) and the health disclaimer.
 export default function Footer() {
   return (
-    <footer className="mx-auto flex max-w-sm flex-col gap-1 p-6 text-center text-xs opacity-70">
+    <footer className="mx-auto flex max-w-sm flex-col gap-1 border-t border-border p-6 text-center text-xs text-muted">
       <p>
         Estimated data ·{" "}
         <a href="https://open-meteo.com" className="underline">Open-Meteo</a> (

@@ -15,7 +15,7 @@ export default function Home() {
   return (
     <>
       <main className="flex flex-1 flex-col items-center justify-center gap-6 p-6 text-center">
-        <h1 className="text-2xl font-semibold">Napas</h1>
+        <h1 className="text-2xl font-semibold text-primary">Napas</h1>
 
         {place === null ? (
           <LocationPicker onSelect={setPlace} />
@@ -23,7 +23,7 @@ export default function Home() {
           <>
             {/* A new key for each place makes React start the view fresh. */}
             <AirQualityView key={`${place.latitude},${place.longitude}`} place={place} />
-            <button type="button" onClick={() => setPlace(null)} className="underline">
+            <button type="button" onClick={() => setPlace(null)} className="text-primary underline">
               Change location
             </button>
           </>

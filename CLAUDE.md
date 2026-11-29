@@ -125,6 +125,11 @@ This is a **portfolio project** for job applications in eHealth / digital health
 ## Design
 
 - Clean, calm, trustworthy look that suits a health app
+- **Palette: "Mint & Sky"** (decided). The tokens live in `app/globals.css` and are used as Tailwind classes (`bg-primary`, `text-muted`, `bg-mint-soft`, `bg-sky-soft`, `border-border`, `bg-surface`).
+  - Sky blue `#2b6fa3` is for things you can tap. Soft green is behind mask advice, and soft blue is behind tips.
+  - Light theme only for now (`color-scheme: light`); dark mode is a nice-to-have.
+  - Never use these colors for the AQI dot, which keeps the EPA's official colors from `lib/aqi.ts`.
+  - All text passes WCAG AA. Re-check contrast when adding colors.
 - Mobile-first (most people will use it on their phone)
 - The AQI number and mask advice should be readable at a glance
 - Accessible: good color contrast, and never use color alone to show meaning
