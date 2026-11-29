@@ -82,3 +82,44 @@ export function getAdvice(aqi: number, mainPollutant: Pollutant): Advice {
     tips,
   };
 }
+
+// --- For the "Mask guide" section (same ratings as docs/mask-guidance.md) ---
+
+export type MaskOption = {
+  name: string;
+  stars: 1 | 2 | 3; // out of 3
+  rating: string; // the rating in words, so stars are never the only signal
+  note: string;
+};
+
+export const MASK_OPTIONS: MaskOption[] = [
+  {
+    name: "N95 / P100",
+    stars: 3,
+    rating: "Best",
+    note: 'Look for "NIOSH" printed on it. When it seals well, it cuts the fine particles you breathe in at least 10 times. Head straps seal better than ear loops.',
+  },
+  {
+    name: "KN95 / KF94",
+    stars: 2,
+    rating: "Good",
+    note: "Canada treats these like an N95; the U.S. calls them a backup. Ear loops often seal less well.",
+  },
+  {
+    name: "Surgical mask",
+    stars: 1,
+    rating: "Limited",
+    note: "Not designed to seal to your face, so fine particles get in around the edges.",
+  },
+  {
+    name: "Cloth mask, bandana or scarf",
+    stars: 1,
+    rating: "Limited",
+    note: "Filters little of the fine particles in smoke and smog.",
+  },
+];
+
+export const MASK_PRICE_NOTE = "A basic disposable mask is enough. Fit matters more than price.";
+
+export const SENSITIVE_GROUPS =
+  "Children, older adults, pregnant people, and people with asthma, COPD or heart disease.";

@@ -4,7 +4,7 @@ This file guides Claude Code (claude.ai/code) when working in this repository.
 
 ## Repository status
 
-The project is set up with Next.js 16.4 (App Router), React 19.3, TypeScript 5.9, Tailwind 4.3 and ESLint 9. So far there's only a placeholder page.
+The project is set up with Next.js 16.4 (App Router), React 19.3, TypeScript 5.9, Tailwind 4.3 and ESLint 9. Built so far: location + city search, the main reading with mask advice, and the "More details" sections. Code layout: `lib/` holds the data and logic (plain functions, tested), `components/` holds the UI, `docs/` holds the content specs.
 
 @AGENTS.md
 

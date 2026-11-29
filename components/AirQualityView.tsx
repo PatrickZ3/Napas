@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { fetchAirQuality, type AirQualityReport } from "@/lib/airQuality";
 import type { Place } from "@/lib/geocoding";
 import { getAdvice } from "@/lib/maskGuidance";
+import MoreDetails from "./MoreDetails";
 
 // The view is always in exactly one of these three states.
 type ViewState =
@@ -95,6 +96,8 @@ function Result({ report }: { report: AirQualityReport }) {
       <p className="text-xs text-muted">
         Updated {report.updatedAt.replace("T", " ")} (local time)
       </p>
+
+      <MoreDetails report={report} />
     </>
   );
 }
