@@ -123,9 +123,6 @@ export default function LocationPicker({ onSelect }: Props) {
         </ul>
       )}
 
-      <p className="text-xs opacity-60">
-        Location data based on <a href="https://www.geonames.org" className="underline">GeoNames</a>
-      </p>
     </div>
   );
 }

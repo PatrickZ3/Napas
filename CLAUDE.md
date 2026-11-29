@@ -13,7 +13,7 @@ This version of Next.js is newer than most training data. Read `node_modules/nex
 - `npm run dev`: run locally at http://localhost:3000
 - `npm run build`: static export into `out/` (`output: "export"` in `next.config.ts`)
 - `npm run lint`: ESLint
-- No test runner yet. Add Vitest when the AQI and mask logic is written.
+- `npm test`: Vitest unit tests (`lib/*.test.ts`) for the AQI levels and mask advice. Run a single file with `npx vitest run lib/aqi.test.ts`, or a single test with `-t "<name>"`.
 
 Node.js 24 LTS is required (`engines.node` in `package.json`; Vercel reads it too). Keep `@types/node` on `^24`. Keep `next` and `eslint-config-next` on the same version. Keep `tailwindcss` and `@tailwindcss/turbopack` on the same version too.
 

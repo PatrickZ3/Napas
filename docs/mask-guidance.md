@@ -57,7 +57,7 @@ Surgical and cloth masks keep separate rows so people can find the mask they own
 
 ## Special rules
 
-1. **Check the main pollutant.** Masks filter **particles** (PM2.5, PM10), not gases. If the dominant pollutant is ozone (O₃) or NO₂, show: "Masks help less with this type of pollution. Reducing outdoor activity helps more."
+1. **Check the main pollutant.** Masks filter **particles** (PM2.5, PM10), not gases. If the dominant pollutant is a gas (ozone, NO₂, SO₂ or CO) and the level is Unhealthy for Sensitive Groups or worse, show: "Masks help less with this type of pollution. Reducing outdoor activity helps more."
 2. **Fit tip:** at Unhealthy and above, show a short tip: "Make sure your mask covers your nose and chin and seals around the edges. Facial hair stops a mask from sealing." (EPA: a poorly fitting respirator can give the same exposure as no respirator.)
 3. **Young children:** from Unhealthy for Sensitive Groups and above, show: "Masks aren't recommended for children under 2. Keep them indoors when the air is bad." (CDC: masks and respirators should not be worn by children under 2. EPA: NIOSH respirators don't come in sizes for very young children.)
 4. **Health disclaimer:** always show, in small text: "General information, not medical advice. If you have heart or lung conditions or are pregnant, talk to your doctor before using a respirator."
