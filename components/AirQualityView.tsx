@@ -59,7 +59,7 @@ export default function AirQualityView({ place }: { place: Place }) {
         {place.detail && <p className="text-sm text-muted">{place.detail}</p>}
       </div>
 
-      {state.status === "loading" && <p>Loading…</p>}
+      {state.status === "loading" && <p className="text-muted">Loading the air quality…</p>}
 
       {state.status === "error" && <p role="alert">{state.message}</p>}
 
@@ -77,10 +77,18 @@ export default function AirQualityView({ place }: { place: Place }) {
   );
 }
 
-// The big number: colored dot, number, level name and scale. Shared by both scales.
-function Reading(props: { value: string; color: string; levelName: string; scale: string; label: string }) {
+// The reading card: colored dot, big number, level name and scale, then the
+// headline message(s) passed in as `children`. Shared by both scales.
+function Reading(props: {
+  value: string;
+  color: string;
+  levelName: string;
+  scale: string;
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="flex flex-col items-center gap-1">
+    <div className="flex w-full flex-col items-center gap-1 rounded-2xl border border-border bg-surface p-5">
       <div className="flex items-center gap-3">
         {/* The colored dot. It's decorative: the level name below says the same in words. */}
         <span
@@ -94,6 +102,7 @@ function Reading(props: { value: string; color: string; levelName: string; scale
       </div>
       <p className="text-xl font-semibold">{props.levelName}</p>
       <p className="text-xs text-muted">{props.scale}</p>
+      <div className="mt-3 w-full">{props.children}</div>
     </div>
   );
 }
@@ -101,12 +110,15 @@ function Reading(props: { value: string; color: string; levelName: string; scale
 function MaskAndTips({ mask, tips }: { mask: string; tips: string[] }) {
   return (
     <>
-      <p className="w-full rounded-lg border border-border bg-mint-soft px-4 py-3">
-        <span aria-hidden="true">😷 </span>
-        {mask}
-      </p>
+      <div className="flex w-full items-start gap-3 rounded-2xl bg-mint-soft px-4 py-3 text-left">
+        <span aria-hidden="true">😷</span>
+        <div>
+          <p className="text-xs font-semibold tracking-wider text-mint uppercase">Mask</p>
+          <p>{mask}</p>
+        </div>
+      </div>
       {tips.length > 0 && (
-        <ul className="flex w-full flex-col gap-2 rounded-lg bg-sky-soft px-4 py-3 text-left text-sm">
+        <ul className="flex w-full flex-col gap-2 rounded-2xl bg-sky-soft px-4 py-3 text-left text-sm">
           {tips.map((tip) => (
             <li key={tip}>• {tip}</li>
           ))}
@@ -127,8 +139,9 @@ function UsAqiResult({ report }: { report: AirQualityReport }) {
         levelName={advice.category.name}
         scale="U.S. AQI"
         label={`Air quality index ${report.aqi}`}
-      />
-      <p className="text-lg">{advice.headline}</p>
+      >
+        <p className="text-lg">{advice.headline}</p>
+      </Reading>
       <MaskAndTips mask={advice.mask} tips={advice.tips} />
       <p className="text-xs text-muted">
         Updated {report.updatedAt.replace("T", " ")} (local time)
@@ -151,21 +164,22 @@ function AqhiResult({ aqhi, report }: { aqhi: CanadaAqhi; report: AirQualityRepo
         levelName={advice.name}
         scale="Air Quality Health Index (Canada)"
         label={`Air Quality Health Index ${advice.display}`}
-      />
-      {sameMessage ? (
-        <p className="text-lg">{advice.general}</p>
-      ) : (
-        <div className="flex flex-col gap-2 text-left">
-          <p>
-            <span className="font-medium">Everyone: </span>
-            {advice.general}
-          </p>
-          <p>
-            <span className="font-medium">People at risk: </span>
-            {advice.atRisk}
-          </p>
-        </div>
-      )}
+      >
+        {sameMessage ? (
+          <p className="text-lg">{advice.general}</p>
+        ) : (
+          <div className="flex flex-col gap-2 text-left">
+            <p>
+              <span className="font-medium">Everyone: </span>
+              {advice.general}
+            </p>
+            <p>
+              <span className="font-medium">People at risk: </span>
+              {advice.atRisk}
+            </p>
+          </div>
+        )}
+      </Reading>
       <MaskAndTips mask={advice.mask} tips={advice.tips} />
       <p className="text-xs text-muted">
         Measured at {aqhi.stationName} station ({aqhi.distanceKm.toFixed(0)} km away) ·{" "}

@@ -69,19 +69,25 @@ export default function LocationPicker({ onSelect }: Props) {
   }
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4">
+    <div className="flex w-full flex-col gap-4">
       <button
         type="button"
         onClick={handleUseMyLocation}
         disabled={locating}
-        className="rounded-lg bg-primary px-4 py-3 font-medium text-on-primary disabled:opacity-60"
+        className="rounded-xl bg-primary px-4 py-3.5 font-semibold text-on-primary disabled:opacity-60"
       >
         {locating ? "Finding you…" : "📍 Use my location"}
       </button>
-      {locationError && <p role="alert">{locationError}</p>}
+      {locationError && <p role="alert" className="text-sm">{locationError}</p>}
 
       <form onSubmit={handleSearch} className="flex flex-col gap-2">
-        <label htmlFor="city-search">or search for a city:</label>
+        {/* The label doubles as an "or" divider: a line on each side of the text. */}
+        <label
+          htmlFor="city-search"
+          className="flex items-center gap-3 text-sm text-muted before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border"
+        >
+          or search for a city
+        </label>
         <div className="flex gap-2">
           <input
             id="city-search"
@@ -89,28 +95,28 @@ export default function LocationPicker({ onSelect }: Props) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="e.g. Toronto"
-            className="min-w-0 flex-1 rounded-lg border border-border bg-surface px-3 py-2"
+            className="min-w-0 flex-1 rounded-xl border border-border bg-background px-3 py-2.5"
           />
           <button
             type="submit"
             disabled={searching}
-            className="rounded-lg border border-border bg-surface px-4 py-2 font-medium text-primary disabled:opacity-60"
+            className="rounded-xl border border-border bg-surface px-4 py-2.5 font-semibold text-primary disabled:opacity-60"
           >
             {searching ? "…" : "Search"}
           </button>
         </div>
       </form>
-      {searchError && <p role="alert">{searchError}</p>}
+      {searchError && <p role="alert" className="text-sm">{searchError}</p>}
 
-      {results && results.length === 0 && <p>No places found for “{query.trim()}”.</p>}
+      {results && results.length === 0 && <p className="text-sm">No places found for “{query.trim()}”.</p>}
       {results && results.length > 0 && (
-        <ul className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface text-left">
+        <ul className="flex flex-col divide-y divide-border rounded-xl border border-border bg-surface text-left text-sm">
           {results.map((place) => (
             <li key={place.id}>
               <button
                 type="button"
                 onClick={() => onSelect(place)}
-                className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left"
+                className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left"
               >
                 <span>
                   {place.name}
@@ -122,7 +128,6 @@ export default function LocationPicker({ onSelect }: Props) {
           ))}
         </ul>
       )}
-
     </div>
   );
 }

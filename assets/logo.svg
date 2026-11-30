@@ -1,0 +1,17 @@
+<!-- Napas logo ("Breeze"): three wind lines, like a calm exhale, on a mint-to-sky gradient.
+     This is the master file. Run `npm run icons` to rebuild every app icon from it.
+     It's a full square on purpose: iPhone and Android round the corners themselves. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1024" height="1024">
+  <defs>
+    <linearGradient id="breeze" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2A7F64"/>
+      <stop offset="1" stop-color="#2B6FA3"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" fill="url(#breeze)"/>
+  <g stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" fill="none">
+    <path d="M20 38 H56 C66 38 70 30 65 24 C60 19 52 22 53 29"/>
+    <path d="M20 52 H78"/>
+    <path d="M20 66 H50 C60 66 64 74 59 80 C54 85 46 82 47 75"/>
+  </g>
+</svg>

@@ -13,6 +13,9 @@ This version of Next.js is newer than most training data. Read `node_modules/nex
 - `npm run dev`: run locally at http://localhost:3000
 - `npm run build`: static export into `out/` (`output: "export"` in `next.config.ts`)
 - `npm run lint`: ESLint
+- `npm run icons`: rebuilds every app icon from the master logo `assets/logo.svg`, using `scripts/make-icons.mjs` and `sharp`.
+  - It writes `app/icon.svg` (browser tab), `app/apple-icon.png` (180×180 iPhone), and `public/icon-192.png`, `public/icon-512.png`, `public/icon-maskable-512.png` (manifest).
+  - Never edit the generated icons by hand.
 - `npm test`: Vitest unit tests (`lib/*.test.ts`) for the AQI levels and mask advice. Run a single file with `npx vitest run lib/aqi.test.ts`, or a single test with `-t "<name>"`.
 
 Node.js 24 LTS is required (`engines.node` in `package.json`; Vercel reads it too). Keep `@types/node` on `^24`. Keep `next` and `eslint-config-next` on the same version. Keep `tailwindcss` and `@tailwindcss/turbopack` on the same version too.
@@ -91,6 +94,17 @@ This is a **portfolio project** for job applications in eHealth / digital health
 - **Licence:** ECCC Data Server End-use Licence (free, commercial use allowed).
   - Must show "Data Source: Environment and Climate Change Canada" plus a licence link (done, under the AQHI reading).
   - Must not imply government endorsement or use their logos.
+
+### Logo, home screen and PWA (built Nov 2026)
+
+- **Logo "Breeze":** three white wind lines on a mint→sky gradient (`#2A7F64` → `#2B6FA3`).
+  - `components/Logo.tsx` draws it inline, with `useId` for a unique gradient id per instance.
+  - `assets/logo.svg` is the master for the icon files.
+- **Start screen:** `components/StartScreen.tsx`. It has the gradient header (logo, "Napas", "breathe easy", one-line pitch), the location picker card overlapping the header, three feature lines, and `InstallHint`.
+- **Result screen:** a top bar with the logo and "Change location". The reading is in a white card, followed by a "MASK" card (soft green), tips (soft blue), then More details.
+- **PWA:** `app/manifest.ts` (standalone, colors, icons; `dynamic = "force-static"` for the static export). `appleWebApp` metadata and `viewport.themeColor` are in `app/layout.tsx`.
+- **`InstallHint`:** "Save Napas as an app" with Safari Share → Add to Home Screen. It hides in standalone mode, using `useSyncExternalStore` with `matchMedia("(display-mode: standalone)")` or `navigator.standalone`.
+- **Screenshots at phone width:** headless Chrome's window can't be narrower than ~500 px. Use the DevTools protocol `Emulation.setDeviceMetricsOverride` (390×844, mobile) on a local server of `out/`, rather than `--window-size`.
 
 ### Nearby stores (built Nov 2026)
 
