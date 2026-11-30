@@ -5,27 +5,34 @@
 import type { ReactNode } from "react";
 import type { AirQualityReport } from "@/lib/airQuality";
 import { getAqiCategory } from "@/lib/aqi";
+import { AT_RISK_GROUPS, AQHI_LEVELS, readAqhi } from "@/lib/aqhi";
+import type { CanadaAqhi } from "@/lib/canadaAqhi";
 import { dailyWorst, formatDay, formatHour, worstInNext24Hours } from "@/lib/forecast";
 import { MASK_OPTIONS, MASK_PRICE_NOTE, SENSITIVE_GROUPS } from "@/lib/maskGuidance";
 import { POLLUTANT_INFO, POLLUTANT_ORDER } from "@/lib/pollutants";
 
-export default function MoreDetails({ report }: { report: AirQualityReport }) {
+type Props = {
+  report: AirQualityReport;
+  aqhi: CanadaAqhi | null; // official Canadian AQHI, or null outside Canada
+};
+
+export default function MoreDetails({ report, aqhi }: Props) {
   return (
     <div className="flex w-full flex-col gap-2 text-left">
       <Section title="What's in the air">
-        <WhatsInTheAir report={report} />
+        <WhatsInTheAir report={report} showUsAqi={aqhi !== null} />
       </Section>
       <Section title="Forecast">
-        <Forecast report={report} />
+        <Forecast report={report} aqhi={aqhi} />
       </Section>
       <Section title="Mask guide">
-        <MaskGuide />
+        <MaskGuide inCanada={aqhi !== null} />
       </Section>
       <Section title="Where to get masks">
         <WhereToGetMasks />
       </Section>
       <Section title="About this data">
-        <AboutThisData />
+        <AboutThisData inCanada={aqhi !== null} />
       </Section>
     </div>
   );
@@ -62,10 +69,30 @@ function Level({ aqi }: { aqi: number }) {
   );
 }
 
-function WhatsInTheAir({ report }: { report: AirQualityReport }) {
+// A small colored dot plus the AQHI level name in words.
+function AqhiLevel({ aqhi }: { aqhi: number }) {
+  const reading = readAqhi(aqhi);
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span
+        aria-hidden="true"
+        className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/20"
+        style={{ backgroundColor: reading.color }}
+      />
+      {reading.display} · {AQHI_LEVELS[reading.level].name}
+    </span>
+  );
+}
+
+function WhatsInTheAir({ report, showUsAqi }: { report: AirQualityReport; showUsAqi: boolean }) {
   const main = POLLUTANT_INFO[report.mainPollutant];
   return (
     <>
+      {showUsAqi && (
+        <p className="flex flex-wrap items-center gap-x-1.5">
+          U.S. AQI estimate: {report.aqi}, <Level aqi={report.aqi} />
+        </p>
+      )}
       <p>
         Mostly <strong>{main.name.toLowerCase()}</strong>: {main.description}.
       </p>
@@ -92,17 +119,20 @@ function WhatsInTheAir({ report }: { report: AirQualityReport }) {
   );
 }
 
-function Forecast({ report }: { report: AirQualityReport }) {
+function Forecast({ report, aqhi }: { report: AirQualityReport; aqhi: CanadaAqhi | null }) {
   const worst = worstInNext24Hours(report.forecast);
   const days = dailyWorst(report.forecast);
 
-  if (worst === null) return <p>No forecast available right now.</p>;
+  if (worst === null && !aqhi?.forecast.length) return <p>No forecast available right now.</p>;
+  if (worst === null) return <AqhiForecast forecast={aqhi!.forecast} />;
 
   const worstIsGood = getAqiCategory(worst.aqi).level === "good";
   const isTomorrow = worst.time.slice(0, 10) !== report.forecast[0].time.slice(0, 10);
 
   return (
     <>
+      {aqhi && aqhi.forecast.length > 0 && <AqhiForecast forecast={aqhi.forecast} />}
+      {aqhi && <p className="font-medium">U.S. AQI estimate</p>}
       <div>
         <p className="font-medium">Next 24 hours</p>
         {worstIsGood ? (
@@ -137,7 +167,24 @@ function Forecast({ report }: { report: AirQualityReport }) {
   );
 }
 
-function MaskGuide() {
+// Environment Canada's official forecast: the highest AQHI for each period.
+function AqhiForecast({ forecast }: { forecast: CanadaAqhi["forecast"] }) {
+  return (
+    <div>
+      <p className="font-medium">Official AQHI forecast (highest of each period)</p>
+      <ul className="flex flex-col divide-y divide-border">
+        {forecast.map((item) => (
+          <li key={item.period} className="flex items-center justify-between gap-3 py-2">
+            <span>{item.period}</span>
+            <AqhiLevel aqhi={item.aqhi} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function MaskGuide({ inCanada }: { inCanada: boolean }) {
   return (
     <>
       <ul className="flex flex-col divide-y divide-border">
@@ -159,7 +206,8 @@ function MaskGuide() {
       </ul>
       <p>{MASK_PRICE_NOTE}</p>
       <p>
-        <span className="font-medium">Sensitive groups:</span> {SENSITIVE_GROUPS}
+        <span className="font-medium">{inCanada ? "People at risk:" : "Sensitive groups:"}</span>{" "}
+        {inCanada ? AT_RISK_GROUPS : SENSITIVE_GROUPS}
       </p>
     </>
   );
@@ -189,16 +237,32 @@ const SOURCES = [
     label: "Public Health Agency of Canada: respirator masks during wildfire smoke",
     href: "https://www.canada.ca/en/public-health/services/publications/healthy-living/using-respirator-mask-during-wildfire-smoke-events.html",
   },
+  {
+    label: "Government of Canada: About the Air Quality Health Index",
+    href: "https://www.canada.ca/en/environment-climate-change/services/air-quality-health-index/about.html",
+  },
+  {
+    label: "Environment and Climate Change Canada: data licence",
+    href: "https://eccc-msc.github.io/open-data/licence/readme_en/",
+  },
   { label: "Open-Meteo Air Quality API", href: "https://open-meteo.com/en/docs/air-quality-api" },
   { label: "Copernicus Atmosphere Monitoring Service (CAMS)", href: "https://atmosphere.copernicus.eu" },
   { label: "GeoNames (city search)", href: "https://www.geonames.org" },
 ];
 
-function AboutThisData() {
+function AboutThisData({ inCanada }: { inCanada: boolean }) {
   return (
     <>
+      {inCanada && (
+        <p>
+          The main number is Canada&rsquo;s official Air Quality Health Index, measured at the
+          nearest Environment Canada station. How we round it, its colors and the mask advice are
+          Napas&rsquo;s own choices, not Environment Canada&rsquo;s.
+        </p>
+      )}
       <p>
-        This is an estimate from a computer model that covers the area in squares about 45 km wide.
+        {inCanada ? "The U.S. AQI and pollutant levels are" : "This is"} an estimate from a
+        computer model that covers the area in squares about 45 km wide.
         It updates a few times a day, so it can lag behind sudden smoke.{" "}
         <strong>If the air looks or smells smoky, trust your senses.</strong>
       </p>

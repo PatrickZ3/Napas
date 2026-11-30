@@ -10,6 +10,7 @@ const BASE_URL = "https://geocoding-api.open-meteo.com/v1/search";
 export type Place = {
   name: string; // e.g. "Toronto"
   detail?: string; // e.g. "Ontario, Canada", to tell same-named places apart
+  countryCode?: string; // e.g. "CA". Unknown for "Your location".
   latitude: number;
   longitude: number;
 };
@@ -26,6 +27,7 @@ type GeocodingResponse = {
     longitude: number;
     admin1?: string; // province or state
     country?: string;
+    country_code?: string; // ISO code, e.g. "CA"
   }[];
 };
 
@@ -47,6 +49,7 @@ export async function searchPlaces(query: string): Promise<SearchResult[]> {
     name: result.name,
     // Join the province/state and country, skipping whichever is missing.
     detail: [result.admin1, result.country].filter(Boolean).join(", ") || undefined,
+    countryCode: result.country_code,
     latitude: result.latitude,
     longitude: result.longitude,
   }));

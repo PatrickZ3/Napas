@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { getAqhiAdvice } from "@/lib/aqhi";
 import { fetchAirQuality, type AirQualityReport } from "@/lib/airQuality";
+import { fetchCanadaAqhi, type CanadaAqhi } from "@/lib/canadaAqhi";
 import type { Place } from "@/lib/geocoding";
 import { getAdvice } from "@/lib/maskGuidance";
 import MoreDetails from "./MoreDetails";
@@ -10,7 +12,7 @@ import MoreDetails from "./MoreDetails";
 type ViewState =
   | { status: "loading" }
   | { status: "error"; message: string }
-  | { status: "ready"; report: AirQualityReport };
+  | { status: "ready"; report: AirQualityReport; aqhi: CanadaAqhi | null };
 
 // Fetches and shows the air quality for one place.
 // The page gives it a new `key` for every new place, so React starts it fresh
@@ -21,9 +23,19 @@ export default function AirQualityView({ place }: { place: Place }) {
   useEffect(() => {
     let cancelled = false; // stops us updating the view if the user already switched places
 
-    fetchAirQuality(place.latitude, place.longitude)
-      .then((report) => {
-        if (!cancelled) setState({ status: "ready", report });
+    // Only look for the Canadian AQHI if the place is in Canada. A searched place tells us
+    // its country, so e.g. Detroit doesn't get the station across the river in Windsor.
+    // For "Your location" the country is unknown, so we look, and the screen names the station.
+    const mightBeInCanada = place.countryCode === undefined || place.countryCode === "CA";
+
+    // Ask both services at the same time. The Canadian AQHI never fails the page:
+    // outside Canada (or if ECCC is down) it's null and we show the U.S. AQI.
+    Promise.all([
+      fetchAirQuality(place.latitude, place.longitude),
+      mightBeInCanada ? fetchCanadaAqhi(place.latitude, place.longitude) : Promise.resolve(null),
+    ])
+      .then(([report, aqhi]) => {
+        if (!cancelled) setState({ status: "ready", report, aqhi });
       })
       .catch((error: unknown) => {
         console.error(error);
@@ -38,7 +50,7 @@ export default function AirQualityView({ place }: { place: Place }) {
     return () => {
       cancelled = true;
     };
-  }, [place.latitude, place.longitude]);
+  }, [place.latitude, place.longitude, place.countryCode]);
 
   return (
     <div className="flex w-full max-w-sm flex-col items-center gap-4">
@@ -51,53 +63,125 @@ export default function AirQualityView({ place }: { place: Place }) {
 
       {state.status === "error" && <p role="alert">{state.message}</p>}
 
-      {state.status === "ready" && <Result report={state.report} />}
+      {state.status === "ready" && (
+        <>
+          {state.aqhi ? (
+            <AqhiResult aqhi={state.aqhi} report={state.report} />
+          ) : (
+            <UsAqiResult report={state.report} />
+          )}
+          <MoreDetails report={state.report} aqhi={state.aqhi} />
+        </>
+      )}
     </div>
   );
 }
 
-// The air quality itself: number, level, headline, mask advice and tips.
-function Result({ report }: { report: AirQualityReport }) {
-  const advice = getAdvice(report.aqi, report.mainPollutant);
+// The big number: colored dot, number, level name and scale. Shared by both scales.
+function Reading(props: { value: string; color: string; levelName: string; scale: string; label: string }) {
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <div className="flex items-center gap-3">
+        {/* The colored dot. It's decorative: the level name below says the same in words. */}
+        <span
+          aria-hidden="true"
+          className="h-7 w-7 rounded-full ring-1 ring-black/20"
+          style={{ backgroundColor: props.color }}
+        />
+        <span className="text-6xl font-bold" aria-label={props.label}>
+          {props.value}
+        </span>
+      </div>
+      <p className="text-xl font-semibold">{props.levelName}</p>
+      <p className="text-xs text-muted">{props.scale}</p>
+    </div>
+  );
+}
 
+function MaskAndTips({ mask, tips }: { mask: string; tips: string[] }) {
   return (
     <>
-      <div className="flex flex-col items-center gap-1">
-        <div className="flex items-center gap-3">
-          {/* The colored dot. It's decorative: the level name below says the same in words. */}
-          <span
-            aria-hidden="true"
-            className="h-7 w-7 rounded-full ring-1 ring-black/20"
-            style={{ backgroundColor: advice.category.color }}
-          />
-          <span className="text-6xl font-bold" aria-label={`Air quality index ${report.aqi}`}>
-            {report.aqi}
-          </span>
-        </div>
-        <p className="text-xl font-semibold">{advice.category.name}</p>
-        <p className="text-xs text-muted">U.S. AQI</p>
-      </div>
-
-      <p className="text-lg">{advice.headline}</p>
-
       <p className="w-full rounded-lg border border-border bg-mint-soft px-4 py-3">
         <span aria-hidden="true">😷 </span>
-        {advice.mask}
+        {mask}
       </p>
-
-      {advice.tips.length > 0 && (
+      {tips.length > 0 && (
         <ul className="flex w-full flex-col gap-2 rounded-lg bg-sky-soft px-4 py-3 text-left text-sm">
-          {advice.tips.map((tip) => (
+          {tips.map((tip) => (
             <li key={tip}>• {tip}</li>
           ))}
         </ul>
       )}
+    </>
+  );
+}
 
+// Outside Canada: the U.S. AQI estimate from Open-Meteo.
+function UsAqiResult({ report }: { report: AirQualityReport }) {
+  const advice = getAdvice(report.aqi, report.mainPollutant);
+  return (
+    <>
+      <Reading
+        value={String(report.aqi)}
+        color={advice.category.color}
+        levelName={advice.category.name}
+        scale="U.S. AQI"
+        label={`Air quality index ${report.aqi}`}
+      />
+      <p className="text-lg">{advice.headline}</p>
+      <MaskAndTips mask={advice.mask} tips={advice.tips} />
       <p className="text-xs text-muted">
         Updated {report.updatedAt.replace("T", " ")} (local time)
       </p>
+    </>
+  );
+}
 
-      <MoreDetails report={report} />
+// In Canada: the official AQHI from the nearest Environment Canada station.
+function AqhiResult({ aqhi, report }: { aqhi: CanadaAqhi; report: AirQualityReport }) {
+  // The AQHI doesn't say which pollutant is the cause, so the mask rule uses Open-Meteo's.
+  const advice = getAqhiAdvice(aqhi.value, report.mainPollutant);
+  const sameMessage = advice.general === advice.atRisk;
+
+  return (
+    <>
+      <Reading
+        value={advice.display}
+        color={advice.color}
+        levelName={advice.name}
+        scale="Air Quality Health Index (Canada)"
+        label={`Air Quality Health Index ${advice.display}`}
+      />
+      {sameMessage ? (
+        <p className="text-lg">{advice.general}</p>
+      ) : (
+        <div className="flex flex-col gap-2 text-left">
+          <p>
+            <span className="font-medium">Everyone: </span>
+            {advice.general}
+          </p>
+          <p>
+            <span className="font-medium">People at risk: </span>
+            {advice.atRisk}
+          </p>
+        </div>
+      )}
+      <MaskAndTips mask={advice.mask} tips={advice.tips} />
+      <p className="text-xs text-muted">
+        Measured at {aqhi.stationName} station ({aqhi.distanceKm.toFixed(0)} km away) ·{" "}
+        {aqhi.observedAtText}
+        <br />
+        Data Source: Environment and Climate Change Canada (
+        <a
+          href="https://eccc-msc.github.io/open-data/licence/readme_en/"
+          className="text-primary underline"
+          target="_blank"
+          rel="noreferrer"
+        >
+          licence
+        </a>
+        )
+      </p>
     </>
   );
 }

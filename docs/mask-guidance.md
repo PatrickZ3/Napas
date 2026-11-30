@@ -64,7 +64,12 @@ Surgical and cloth masks keep separate rows so people can find the mask they own
 
 ## Open questions
 
-1. **AQHI column.** The AQHI uses a different formula from the U.S. AQI, so the two don't convert one-to-one. The AQHI ranges also overlap (4–6 appears twice, and 10+ twice). Decide this when AQHI support is built.
+1. ~~**AQHI column.**~~ **Resolved (Nov 2026).** The AQHI doesn't convert one-to-one with the U.S. AQI, so the app uses AQHI levels directly (`lib/aqhi.ts`):
+   - Low / Moderate: no mask needed.
+   - High: people at risk, an N95 or KN95 can help outdoors.
+   - Very high: N95 for everyone outdoors.
+   - The gas rule and tips apply as for the U.S. AQI.
+   - The activity messages are Environment Canada's official wording.
 2. **McMaster rapid review not yet read.** The site blocks automated downloads. Read a locally saved copy before citing it in the app, or drop it from the sources.
 
 ## Sources (link these in the app's About or Info screen)

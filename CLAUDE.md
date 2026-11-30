@@ -67,18 +67,30 @@ This is a **portfolio project** for job applications in eHealth / digital health
 - Dark mode
 - Remember the last searched location (localStorage)
 - Daily notification when the air quality is bad
-- Support for Canada's AQHI (Air Quality Health Index) scale, since I'm in Toronto. **Planned as step 3**, after (1) location + city search and (2) the main screen + mask advice on the U.S. AQI.
-  - Use Environment Canada's **official** station AQHI: `https://api.weather.gc.ca/collections/aqhi-observations-realtime/items?f=json&bbox=minLon,minLat,maxLon,maxLat&latest=true`.
-    - Free, no key, CORS `*`. The data is in `properties.aqhi` (a decimal, e.g. 2.46), plus `location_name_en` and `observation_datetime`.
-    - Forecasts: the `aqhi-forecasts-realtime` collection.
-  - Canada only: outside Canada, fall back to the U.S. AQI.
-  - The AQHI doesn't say which pollutant is the cause, so still use Open-Meteo's per-pollutant AQI for the ozone/NO₂ "masks help less" rule.
-  - Before building: check the data licence/attribution wording, the official display rounding ("10+") and the official health messages. Then decide the AQHI → mask mapping (open question in docs/mask-guidance.md).
+- ~~Canada's AQHI~~ **Built** (see "Canada AQHI" below).
 
 ## Data source
 
 - Use a **free air quality API** that requires no paid plan. A good starting candidate is the **Open-Meteo Air Quality API** (free, no API key).
 - Please check the API's current documentation before using it, and keep all API calls in one file (e.g., `lib/airQuality.ts`) so the source is easy to swap later.
+
+### Canada AQHI (built Nov 2026)
+
+- **Data:** `lib/canadaAqhi.ts`, the only file that talks to Environment and Climate Change Canada (MSC GeoMet, `api.weather.gc.ca`, free, no key, CORS `*`).
+  - Observations: `aqhi-observations-realtime` with `bbox` and `latest=true`. The nearest station within 25 km is used, and readings older than 6 h are ignored.
+  - Forecast: `aqhi-forecasts-realtime` with `location_id` and `aqhi_type=AQHI-Forecast-Period`, newest first, `limit=1`. Periods are Today, Tonight, Tomorrow, Tomorrow Night and "Day 3", which we show as "Day after tomorrow".
+- **When it's used:**
+  - For searched places, only when `countryCode === "CA"`, so Detroit doesn't get Windsor's station. For "Your location", whenever a station is near.
+  - Québec doesn't use the AQHI (no stations), so it falls back to the U.S. AQI.
+  - Fetch errors return `null` and the U.S. AQI is shown; the page never fails because of ECCC.
+- **Logic:** `lib/aqhi.ts`.
+  - Official levels: Low 1–3, Moderate 4–6, High 7–10, Very high 10+.
+  - Official health messages for the general population and for people at risk.
+  - **Our choices:** round to the nearest whole number (min 1), and show above 10 as "10+" (a rounded 10 is High). One color per value, approximating the official blue→red chart (unverified). Masks: High is like U.S. "Unhealthy for Sensitive Groups"; Very high is like "Unhealthy".
+  - Mask/gas rule uses Open-Meteo's main pollutant.
+- **Licence:** ECCC Data Server End-use Licence (free, commercial use allowed).
+  - Must show "Data Source: Environment and Climate Change Canada" plus a licence link (done, under the AQHI reading).
+  - Must not imply government endorsement or use their logos.
 
 ### Open-Meteo facts (checked Nov 2026)
 
