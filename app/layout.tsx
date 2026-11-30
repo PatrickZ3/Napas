@@ -12,9 +12,22 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const DESCRIPTION = "Check the air quality where you are and see whether you need a mask.";
+
 export const metadata: Metadata = {
+  // The live address. Link previews need full URLs, e.g. for the preview image.
+  metadataBase: new URL("https://napas-chi.vercel.app"),
   title: "Napas",
-  description: "Check the air quality where you are and see whether you need a mask.",
+  description: DESCRIPTION,
+  // Link previews on LinkedIn, email, chat. The image is app/opengraph-image.png.
+  openGraph: {
+    title: "Napas: breathe easy",
+    description: DESCRIPTION,
+    url: "/",
+    siteName: "Napas",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
   // iPhone "Add to Home Screen" settings: the name under the icon and the status bar style.
   // The icon itself comes from app/apple-icon.png (Next.js adds the tag for us).
   appleWebApp: {

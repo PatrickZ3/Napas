@@ -13,6 +13,7 @@ type StoresState =
 // "Where to get masks" section is opened (see MoreDetails), so we never search for nothing.
 export default function NearbyStores({ place }: { place: Place }) {
   const [state, setState] = useState<StoresState>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0); // bumped by "Try again"
 
   useEffect(() => {
     const controller = new AbortController(); // cancels the search if the user leaves
@@ -26,15 +27,34 @@ export default function NearbyStores({ place }: { place: Place }) {
       });
 
     return () => controller.abort();
-  }, [place.latitude, place.longitude]);
+  }, [place.latitude, place.longitude, attempt]);
 
-  const near = place.name === "Your location" ? "you" : place.name;
+  const near =
+    place.name === "Your location"
+      ? "you"
+      : place.name === "Your last location"
+        ? "your last location"
+        : place.name;
 
   if (state.status === "loading") {
     return <p className="text-muted">Looking for stores near {near}…</p>;
   }
   if (state.status === "error") {
-    return <p className="text-muted">Couldn&rsquo;t load nearby stores right now.</p>;
+    return (
+      <p className="text-muted">
+        Couldn&rsquo;t load nearby stores right now.{" "}
+        <button
+          type="button"
+          onClick={() => {
+            setState({ status: "loading" });
+            setAttempt((n) => n + 1);
+          }}
+          className="py-1 font-medium text-primary underline"
+        >
+          Try again
+        </button>
+      </p>
+    );
   }
   if (state.stores.length === 0) {
     return <p className="text-muted">No pharmacies or hardware stores found within 3 km.</p>;
@@ -61,7 +81,7 @@ export default function NearbyStores({ place }: { place: Place }) {
               href={mapsLink(store)}
               target="_blank"
               rel="noreferrer"
-              className="shrink-0 text-primary underline"
+              className="shrink-0 px-1 py-2 text-primary underline"
             >
               Open in Maps
             </a>

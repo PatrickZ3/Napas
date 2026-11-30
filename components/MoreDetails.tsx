@@ -53,7 +53,7 @@ function Section(props: { title: string; children: ReactNode; onOpen?: () => voi
       <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-medium [&::-webkit-details-marker]:hidden">
         {title}
         {/* The arrow turns when the section is open. */}
-        <span aria-hidden="true" className="text-primary transition-transform group-open:rotate-90">
+        <span aria-hidden="true" className="text-primary transition-transform group-open:rotate-90 motion-reduce:transition-none">
           ›
         </span>
       </summary>
@@ -282,9 +282,10 @@ function AboutThisData({ inCanada }: { inCanada: boolean }) {
         <strong>If the air looks or smells smoky, trust your senses.</strong>
       </p>
       <p>
-        <span className="font-medium">Your privacy:</span> Napas doesn&rsquo;t store your
-        location. It&rsquo;s sent only to the data services below, to look up air quality and
-        nearby stores. For the store search it&rsquo;s rounded to about 1 km first.
+        <span className="font-medium">Your privacy:</span> Napas has no server and no accounts.
+        Your location is sent only to the data services below, to look up air quality and nearby
+        stores (rounded to about 1 km for the store search). Your last place is saved only on this
+        phone, so Napas can open straight to it next time.
       </p>
       <div>
         <p className="font-medium">Sources</p>

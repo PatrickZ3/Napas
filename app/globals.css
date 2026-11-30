@@ -16,7 +16,8 @@
   --border: #d3e3e8; /* thin lines and outlines */
   --primary: #2b6fa3; /* sky blue: buttons and links */
   --on-primary: #ffffff; /* text on blue buttons (5.4:1) */
-  --mint: #2a7f64; /* green accent */
+  --mint: #2a7f64; /* green accent (backgrounds, the header gradient) */
+  --mint-strong: #236b54; /* green TEXT: darker so small labels pass contrast (5.5:1 on mint-soft) */
   --mint-soft: #e0f2e9; /* soft green: behind the mask advice */
   --sky-soft: #e0edf8; /* soft blue: behind the tips */
 }
@@ -31,6 +32,7 @@
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
   --color-mint: var(--mint);
+  --color-mint-strong: var(--mint-strong);
   --color-mint-soft: var(--mint-soft);
   --color-sky-soft: var(--sky-soft);
   --font-sans: var(--font-geist-sans);
@@ -41,4 +43,10 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/* A clear, consistent outline on whatever has keyboard focus (buttons, links, inputs). */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }

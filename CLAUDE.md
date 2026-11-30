@@ -68,7 +68,7 @@ This is a **portfolio project** for job applications in eHealth / digital health
 ## Nice-to-have (only if time allows)
 
 - Dark mode
-- Remember the last searched location (localStorage)
+- ~~Remember the last searched location (localStorage)~~ **Built**: `lib/savedPlace.ts`, read with `useSyncExternalStore` in `app/page.tsx`. A saved "Your location" is shown as "Your last location".
 - Daily notification when the air quality is bad
 - ~~Canada's AQHI~~ **Built** (see "Canada AQHI" below).
 
@@ -105,6 +105,21 @@ This is a **portfolio project** for job applications in eHealth / digital health
 - **PWA:** `app/manifest.ts` (standalone, colors, icons; `dynamic = "force-static"` for the static export). `appleWebApp` metadata and `viewport.themeColor` are in `app/layout.tsx`.
 - **`InstallHint`:** "Save Napas as an app" with Safari Share → Add to Home Screen. It hides in standalone mode, using `useSyncExternalStore` with `matchMedia("(display-mode: standalone)")` or `navigator.standalone`.
 - **Screenshots at phone width:** headless Chrome's window can't be narrower than ~500 px. Use the DevTools protocol `Emulation.setDeviceMetricsOverride` (390×844, mobile) on a local server of `out/`, rather than `--window-size`.
+
+### Polish (Nov 2026)
+
+- **Errors:** "Try again" buttons on the air quality error and on the store search error (an `attempt` counter in the effect dependencies).
+- **Loading:** a pulsing placeholder card (`motion-reduce:animate-none`), plus a screen-reader-only `role="status"` line.
+- **Accessibility:**
+  - The place name is the result screen's `h1`.
+  - The big number is `aria-hidden`, with `sr-only` text ("Air quality index 289").
+  - Global `:focus-visible` outline in `--primary`. Tap targets are padded.
+  - The header text is full white (no opacity).
+  - `--mint-strong` `#236b54` is for small green text (`#2a7f64` on mint-soft is only 4.18:1).
+- **Link preview:** `app/opengraph-image.png` (from `npm run icons`), plus `metadataBase`, `openGraph` and `twitter` in `app/layout.tsx`.
+- **Lighthouse:**
+  - Live site, mobile: Performance 95–99, Accessibility 100, Best Practices 100, SEO 100.
+  - Local runs against `python -m http.server` score Performance ~50 because of an unattributable 4 s task (no compression, headless rendering). Measure performance on the live URL, not locally.
 
 ### Nearby stores (built Nov 2026)
 

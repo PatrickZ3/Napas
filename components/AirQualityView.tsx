@@ -19,6 +19,13 @@ type ViewState =
 // (back in "loading") instead of us resetting the state by hand.
 export default function AirQualityView({ place }: { place: Place }) {
   const [state, setState] = useState<ViewState>({ status: "loading" });
+  // Bumped by "Try again" to run the fetch below once more.
+  const [attempt, setAttempt] = useState(0);
+
+  function retry() {
+    setState({ status: "loading" });
+    setAttempt((n) => n + 1);
+  }
 
   useEffect(() => {
     let cancelled = false; // stops us updating the view if the user already switched places
@@ -50,18 +57,38 @@ export default function AirQualityView({ place }: { place: Place }) {
     return () => {
       cancelled = true;
     };
-  }, [place.latitude, place.longitude, place.countryCode]);
+  }, [place.latitude, place.longitude, place.countryCode, attempt]);
 
   return (
     <div className="flex w-full max-w-sm flex-col items-center gap-4">
       <div>
-        <p className="text-lg">📍 {place.name}</p>
+        {/* The place is this screen's main heading (for screen readers too). */}
+        <h1 className="text-lg">
+          <span aria-hidden="true">📍 </span>
+          {place.name}
+        </h1>
         {place.detail && <p className="text-sm text-muted">{place.detail}</p>}
       </div>
 
-      {state.status === "loading" && <p className="text-muted">Loading the air quality…</p>}
+      {/* Invisible on screen; tells screen readers when the reading has arrived. */}
+      <p role="status" className="sr-only">
+        {state.status === "loading" ? "Loading the air quality…" : state.status === "ready" ? "Air quality loaded." : ""}
+      </p>
 
-      {state.status === "error" && <p role="alert">{state.message}</p>}
+      {state.status === "loading" && <LoadingCard />}
+
+      {state.status === "error" && (
+        <div role="alert" className="flex w-full flex-col items-center gap-3 rounded-2xl border border-border bg-surface p-5">
+          <p>{state.message}</p>
+          <button
+            type="button"
+            onClick={retry}
+            className="rounded-xl bg-primary px-5 py-2.5 font-semibold text-on-primary"
+          >
+            Try again
+          </button>
+        </div>
+      )}
 
       {state.status === "ready" && (
         <>
@@ -73,6 +100,20 @@ export default function AirQualityView({ place }: { place: Place }) {
           <MoreDetails place={place} report={state.report} aqhi={state.aqhi} />
         </>
       )}
+    </div>
+  );
+}
+
+// A soft grey placeholder in the shape of the reading card, shown while loading.
+function LoadingCard() {
+  return (
+    <div
+      aria-hidden="true"
+      className="flex w-full animate-pulse flex-col items-center gap-3 rounded-2xl border border-border bg-surface p-5 motion-reduce:animate-none"
+    >
+      <div className="h-14 w-36 rounded-xl bg-border" />
+      <div className="h-5 w-28 rounded-lg bg-border" />
+      <div className="mt-3 h-4 w-56 rounded-lg bg-border" />
     </div>
   );
 }
@@ -96,9 +137,11 @@ function Reading(props: {
           className="h-7 w-7 rounded-full ring-1 ring-black/20"
           style={{ backgroundColor: props.color }}
         />
-        <span className="text-6xl font-bold" aria-label={props.label}>
+        {/* Screen readers get the full label ("Air quality index 289") instead of a bare number. */}
+        <span className="text-6xl font-bold" aria-hidden="true">
           {props.value}
         </span>
+        <span className="sr-only">{props.label}</span>
       </div>
       <p className="text-xl font-semibold">{props.levelName}</p>
       <p className="text-xs text-muted">{props.scale}</p>
@@ -113,7 +156,7 @@ function MaskAndTips({ mask, tips }: { mask: string; tips: string[] }) {
       <div className="flex w-full items-start gap-3 rounded-2xl bg-mint-soft px-4 py-3 text-left">
         <span aria-hidden="true">😷</span>
         <div>
-          <p className="text-xs font-semibold tracking-wider text-mint uppercase">Mask</p>
+          <p className="text-xs font-semibold tracking-wider text-mint-strong uppercase">Mask</p>
           <p>{mask}</p>
         </div>
       </div>

@@ -33,8 +33,8 @@ export default function StartScreen({ onSelect }: { onSelect: (place: Place) => 
       <div className="flex w-full flex-col items-center gap-3 bg-linear-160 from-mint to-primary px-6 pt-12 pb-16 text-center text-white">
         <Logo size={72} className="rounded-[22%] shadow-lg ring-1 ring-white/35" />
         <h1 className="text-4xl leading-none font-semibold tracking-tight">Napas</h1>
-        <p className="opacity-90">breathe easy</p>
-        <p className="max-w-[30ch] opacity-95">
+        <p>breathe easy</p>
+        <p className="max-w-[30ch]">
           See the air quality where you are, and whether you need a mask.
         </p>
       </div>
