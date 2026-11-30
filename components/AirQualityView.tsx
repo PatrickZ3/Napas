@@ -70,7 +70,7 @@ export default function AirQualityView({ place }: { place: Place }) {
           ) : (
             <UsAqiResult report={state.report} />
           )}
-          <MoreDetails report={state.report} aqhi={state.aqhi} />
+          <MoreDetails place={place} report={state.report} aqhi={state.aqhi} />
         </>
       )}
     </div>

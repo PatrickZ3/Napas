@@ -1,22 +1,26 @@
 // The "More details" sections under the main reading. Each one is a <details> element:
-// the browser's built-in "tap to expand" box. It needs no React state, and it works
+// the browser's built-in "tap to expand" box. Opening and closing needs no React state, and it works
 // with keyboards and screen readers out of the box.
+"use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { AirQualityReport } from "@/lib/airQuality";
 import { getAqiCategory } from "@/lib/aqi";
 import { AT_RISK_GROUPS, AQHI_LEVELS, readAqhi } from "@/lib/aqhi";
 import type { CanadaAqhi } from "@/lib/canadaAqhi";
+import type { Place } from "@/lib/geocoding";
 import { dailyWorst, formatDay, formatHour, worstInNext24Hours } from "@/lib/forecast";
 import { MASK_OPTIONS, MASK_PRICE_NOTE, SENSITIVE_GROUPS } from "@/lib/maskGuidance";
 import { POLLUTANT_INFO, POLLUTANT_ORDER } from "@/lib/pollutants";
+import NearbyStores from "./NearbyStores";
 
 type Props = {
+  place: Place;
   report: AirQualityReport;
   aqhi: CanadaAqhi | null; // official Canadian AQHI, or null outside Canada
 };
 
-export default function MoreDetails({ report, aqhi }: Props) {
+export default function MoreDetails({ place, report, aqhi }: Props) {
   return (
     <div className="flex w-full flex-col gap-2 text-left">
       <Section title="What's in the air">
@@ -28,9 +32,7 @@ export default function MoreDetails({ report, aqhi }: Props) {
       <Section title="Mask guide">
         <MaskGuide inCanada={aqhi !== null} />
       </Section>
-      <Section title="Where to get masks">
-        <WhereToGetMasks />
-      </Section>
+      <WhereToGetMasks place={place} />
       <Section title="About this data">
         <AboutThisData inCanada={aqhi !== null} />
       </Section>
@@ -38,10 +40,16 @@ export default function MoreDetails({ report, aqhi }: Props) {
   );
 }
 
-// One expandable section.
-function Section({ title, children }: { title: string; children: ReactNode }) {
+// One expandable section. `onOpen` runs whenever the user opens it.
+function Section(props: { title: string; children: ReactNode; onOpen?: () => void }) {
+  const { title, children, onOpen } = props;
   return (
-    <details className="group rounded-lg border border-border bg-surface">
+    <details
+      className="group rounded-lg border border-border bg-surface"
+      onToggle={(event) => {
+        if (event.currentTarget.open) onOpen?.();
+      }}
+    >
       <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-medium [&::-webkit-details-marker]:hidden">
         {title}
         {/* The arrow turns when the section is open. */}
@@ -213,9 +221,15 @@ function MaskGuide({ inCanada }: { inCanada: boolean }) {
   );
 }
 
-function WhereToGetMasks() {
+function WhereToGetMasks({ place }: { place: Place }) {
+  // Only search for stores once the section has been opened (it's slow, and most people
+  // won't open it). After that, keep the results even if the section is closed again.
+  const [opened, setOpened] = useState(false);
+
   return (
-    <>
+    <Section title="Where to get masks" onOpen={() => setOpened(true)}>
+      {opened && <NearbyStores place={place} />}
+      <p className="font-medium">Places that often sell masks</p>
       <ul className="flex list-disc flex-col gap-1 pl-5">
         <li>Pharmacies and drugstores</li>
         <li>Hardware stores (N95s are sold for dust and construction work: same masks)</li>
@@ -225,7 +239,7 @@ function WhereToGetMasks() {
       <p>
         <span className="font-medium">Tip:</span> a real N95 has &ldquo;NIOSH&rdquo; printed on it.
       </p>
-    </>
+    </Section>
   );
 }
 
@@ -248,6 +262,7 @@ const SOURCES = [
   { label: "Open-Meteo Air Quality API", href: "https://open-meteo.com/en/docs/air-quality-api" },
   { label: "Copernicus Atmosphere Monitoring Service (CAMS)", href: "https://atmosphere.copernicus.eu" },
   { label: "GeoNames (city search)", href: "https://www.geonames.org" },
+  { label: "OpenStreetMap (nearby stores)", href: "https://www.openstreetmap.org/copyright" },
 ];
 
 function AboutThisData({ inCanada }: { inCanada: boolean }) {
@@ -265,6 +280,11 @@ function AboutThisData({ inCanada }: { inCanada: boolean }) {
         computer model that covers the area in squares about 45 km wide.
         It updates a few times a day, so it can lag behind sudden smoke.{" "}
         <strong>If the air looks or smells smoky, trust your senses.</strong>
+      </p>
+      <p>
+        <span className="font-medium">Your privacy:</span> Napas doesn&rsquo;t store your
+        location. It&rsquo;s sent only to the data services below, to look up air quality and
+        nearby stores. For the store search it&rsquo;s rounded to about 1 km first.
       </p>
       <div>
         <p className="font-medium">Sources</p>

@@ -92,6 +92,18 @@ This is a **portfolio project** for job applications in eHealth / digital health
   - Must show "Data Source: Environment and Climate Change Canada" plus a licence link (done, under the AQHI reading).
   - Must not imply government endorsement or use their logos.
 
+### Nearby stores (built Nov 2026)
+
+- `lib/nearbyStores.ts` is the only file for this. It uses **Nominatim** (OpenStreetMap search, free, no key, CORS `*`) to find pharmacies and hardware stores within 3 km, and shows the closest 5.
+- **Nominatim policy:** max 1 request/second, so the pharmacy and hardware searches run one after the other with a 1.1 s pause. Credit "© OpenStreetMap contributors" (shown).
+  - It needs an app-identifying Referer/User-Agent. Browsers send the Referer automatically.
+  - Node/curl requests get HTTP 403. That's expected; test store search in a real browser. **Don't spoof a browser User-Agent to get around it.**
+- We tried the OSM **Overpass** API first, but its public server was often at capacity (HTTP 406/502), so we don't use it.
+- **Privacy:** coordinates are rounded to 2 decimals (~1 km) before sending. Distances are computed on the phone with the exact location.
+- Stores load only when "Where to get masks" is opened. There's a 15 s timeout; on any failure, only the general list is shown.
+- Wording: "Places near … that often sell masks. Call ahead to check they have N95s." OpenStreetMap doesn't know stock.
+- "Open in Maps" uses Apple Maps links (`maps.apple.com/?q=..&ll=..`).
+
 ### Open-Meteo facts (checked Nov 2026)
 
 - **Air quality:** `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=..&longitude=..&current=..&hourly=..&timezone=auto`
@@ -119,8 +131,9 @@ This is a **portfolio project** for job applications in eHealth / digital health
 - **Mask rules live in [docs/mask-guidance.md](docs/mask-guidance.md).** That file is the source of truth for the scale, mask ratings, recommendation per level, the ozone/NO₂ rule, the fit tip and the disclaimer. Each rating is backed by the CDC/EPA quotes in its Sources section.
 - Put the thresholds and mask data in `lib/maskGuidance.ts`.
 - **Never push buying:**
-  - Name mask types, never brands or shops. No shopping links.
+  - In advice text, name mask types, never brands. No shopping links.
   - Always say "a basic disposable one is enough; fit matters more than price."
+  - Real store names appear only in the "Where to get masks" nearby-stores list (decided Nov 2026). They're sorted by distance only, with no favorites, and each links to a map (directions), never to a shop.
 - **Main screen is minimal.** It shows only:
   - the location
   - a colored dot with the AQI number
