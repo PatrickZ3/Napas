@@ -201,3 +201,4 @@ This is a **portfolio project** for job applications in eHealth / digital health
 - Deployed on Vercel with a public link
 - Works on iPhone Safari and can be added to the home screen
 - A README with: what the app does, why I built it, the tech stack, screenshots, and the data and health-guidance sources
+  - **Status (Nov 29, 2026):** README written, with live screenshots in `docs/screenshots/` taken by headless Chrome at 390×844 against the live site, plus Lighthouse scores. The "Why I built it" section is a draft the developer must rewrite in their own words. When the UI changes, retake the screenshots and update the test count and Lighthouse scores in the README.
